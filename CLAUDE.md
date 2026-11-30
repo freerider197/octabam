@@ -57,8 +57,9 @@ Scope: **Octatrack only.** Jack also has a Digitone and a Rytm MK1; those are se
 - `$BASE/octabam` -- old tree, pinned late Sept 2026. Its `out/` holds **all his built `.bin` files** (history).
   Contains `downloads/` (official OS zip) and `out/raw` (unpacked OS sections) that new trees copy from.
 - `$BASE/octabam-2.11` -- the tree in use. Since jack-mix-19 it is octabam `6e4aeb76` (13 Oct 2026, Tim's octatrick
-  pin, has the settings system) + Tim's tag; branch `jack/jack-mix-24` (on the fork) carries jack-mix-21..24 (commits ec601c6b, 22c2e70e; holds jack-mix-25 too) and
-  `modules/rand-seq`. (Before: octabam main `a67a1112`, 10 Oct, for the Tim v2.11 builds.) Do **not** move this folder: CMake caches absolute paths
+  pin, has the settings system) + Tim's tag; one branch per build on the fork: `jack/jack-mix-24` (commit ec601c6b; its tip also moved on to 6aa646de, see
+  below), `jack/jack-mix-25` (22c2e70e), **`jack/jack-mix-26` (6aa646de, the latest)**; the tree sits on jack/jack-mix-26.
+  jack-mix-21..23 were never committed on their own: their code is only described in their remix READMEs. (Before: octabam main `a67a1112`, 10 Oct, for the Tim v2.11 builds.) Do **not** move this folder: CMake caches absolute paths
   (it broke once; fix was `rm -rf vendor/dsp56300/build && make setup`).
 - M1 MacBook Pro, macOS 13.7 (Homebrew no longer builds bottles for it), zsh. `m68k-elf-binutils` from Homebrew
   (2.47). **`m68k-elf-gcc` 16.2 (C only) is at `~/opt/m68k-elf-gcc/bin`**, built by hand on 29 Nov 2026 from
@@ -87,8 +88,8 @@ Remix folder + `tools/remix/selftest.py` entry required for every remix.
 | OCTAJACK22 | jack-mix-22: UNDO widget, RST spring switch, PIT ±24 | flashed: trig LEDs stayed stale after a push until the next turn |
 | OCTAJACK23 | jack-mix-23: pushes run the stock refresh | flashed: locked trigs' green blink stale (lock map not rebuilt) |
 | OCTAJACK24 | jack-mix-24: lock map rebuilt after every edit | flashed 30 Nov: a second RND push locked the default note on some trigs (random green blinking) |
-| OCTAJACK25 | jack-mix-25: no NOTE / NOT2-4 lock equal to the Part's value | built 30 Nov, sent (sha256 `043c4ad1…`); his first flash of it installed 24 (old .bin left on the card) |
-| OCTAJACK26 | jack-mix-26: RST thrown by 8 counts (12 was too much for him) | built 30 Nov, sent (sha256 `729ee0ea…`); branch `jack/jack-mix-24` commit `6aa646de` |
+| OCTAJACK25 | jack-mix-25: no NOTE / NOT2-4 lock equal to the Part's value | built 30 Nov, sent (sha256 `043c4ad1…`); his first flash of it installed 24 (old .bin left on the card); branch `jack/jack-mix-25` (22c2e70e) |
+| OCTAJACK26 | jack-mix-26: RST thrown by 8 counts (12 was too much for him) | built 30 Nov, sent (sha256 `729ee0ea…`); branch `jack/jack-mix-26` (6aa646de) |
 
 Older: builds 1-7 ran Tim's pre-rename v9.1; builds 8-12 ran v2.9. Build 10 had CHARACTER, EUCLID, MINIVERB
 (they loaded and played on his unit); he dropped them in build 12.
