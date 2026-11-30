@@ -166,7 +166,10 @@ Remix template (jack-mix-16 content): `modules=("SYNTH MACHINE", "SCALE QUANTIZE
 `proof=Proof.PORT`. Bump Tim's modules with, in each of `modules/{synth,quantizer,tuner}/upstream`:
 `git fetch origin <sha>; git checkout <sha>`.
 
-Flash: copy `.bin` to the CF card root, PROJECT > OS UPGRADE > YES, check OS VERSION. Always back up the card;
+Flash: copy `.bin` to the CF card root, PROJECT > OS UPGRADE > YES, check OS VERSION. **Only ONE `.bin` may be in
+the card root**: OS UPGRADE lists `/*.BIN` and keeps the first valid file it finds, switching only to a strictly better
+one (`0x40080640`, read 30 Nov 2026), so an older build left on the card wins (OCTAJACK24 got flashed instead of 25).
+Tell him this every time with the flash steps. Always back up the card;
 the previous `.bin` in `out/` is the way back. Recovery is the startup menu plus MIDI via 5-pin DIN.
 
 ## Verifying an image without building
