@@ -2,8 +2,8 @@
 
 # CLAUDE.md -- Jack's Octatrack firmware (octabam fork)
 
-Handoff written 15 Oct 2026 from a long claude.ai session. Read "How to work with Jack" first.
-Fill in the three `FILL IN` lines at the bottom of "Current builds" before relying on this file.
+Handoff written 15 Oct 2026 from a long claude.ai session; updated 30 Nov 2026 by Claude Code (builds 17-24,
+the RANDOMIZE module, how it was tested). Read "How to work with Jack" first.
 
 ## What this is
 
@@ -40,17 +40,30 @@ Scope: **Octatrack only.** Jack also has a Digitone and a Rytm MK1; those are se
 - Never remove or tidy his old build files. He keeps every superseded `.bin` as backup history.
 - Do not commit OS files or built `.bin` images to the public fork. octabam's rule is "no firmware distributed".
 - He lost trust once this week after untested claims. Do not repeat that: if you have not run it, say so.
+- **Exception, set 29 Nov 2026:** when he says "build it yourself and send me the bin when ALL TESTS PASS", do it on
+  his Mac: `make check` twice (plain, and `OT_PROJECT=out/rand-seq-tests/proj`, see "Testing notes"), then
+  `make image`, `shasum -a 256`, copy to `$BASE/octabam/out`, send the `.bin` with SendUserFile. Only on that ask.
+- **Test what the unit SHOWS, after every single action** (29-30 Nov 2026, three flashed builds broke on this): an
+  LCD screenshot and the trig LEDs (panel stream, "Testing notes") for each action, compared with what the stock
+  OT does for the same thing. Data and MIDI being right is not enough. A custom action must end with the same
+  refresh calls the stock path uses (see RANDOMIZE "Refresh").
+- **Porting his Digitone mods:** copy the Digitone look and feel exactly (read `freerider197/digitone-jack`
+  `src/rand-seq/randseq.c`: drawing, knob positions, spring timings). He knows them by hand; anything different
+  feels broken. Show him screenshots before he flashes.
 
 ## Where things are
 
 - `BASE = /Users/jacopofresia/Documents/ModularStuff/Octatrack Alternrative Firmware` (spelling is as on disk)
 - `$BASE/octabam` -- old tree, pinned late Sept 2026. Its `out/` holds **all his built `.bin` files** (history).
   Contains `downloads/` (official OS zip) and `out/raw` (unpacked OS sections) that new trees copy from.
-- `$BASE/octabam-2.11` -- new tree: octabam main at `a67a11126f8a00446e6fcda5c107c137aba77b1f` (10 Oct 2026),
-  used for the Tim v2.11 and later builds. Do **not** move this folder: CMake caches absolute paths
+- `$BASE/octabam-2.11` -- the tree in use. Since jack-mix-19 it is octabam `6e4aeb76` (13 Oct 2026, Tim's octatrick
+  pin, has the settings system) + Tim's tag; branch `jack/jack-mix-24` (on the fork) carries jack-mix-21..24 (commit ec601c6b) and
+  `modules/rand-seq`. (Before: octabam main `a67a1112`, 10 Oct, for the Tim v2.11 builds.) Do **not** move this folder: CMake caches absolute paths
   (it broke once; fix was `rm -rf vendor/dsp56300/build && make setup`).
-- M1 MacBook Pro, macOS 12 (Homebrew has no bottles, everything builds from source), zsh.
-  `m68k-elf-gcc` needed texinfo as an added build dependency in the local formula. `make docs` is a no-op;
+- M1 MacBook Pro, macOS 13.7 (Homebrew no longer builds bottles for it), zsh. `m68k-elf-binutils` from Homebrew
+  (2.47). **`m68k-elf-gcc` 16.2 (C only) is at `~/opt/m68k-elf-gcc/bin`**, built by hand on 29 Nov 2026 from
+  Homebrew's cached sources (the Homebrew formula fails on macOS 13: gmp's autoreconf; isl's tests do not build, so
+  `--without-isl`). Only `modules/rand-seq/generate.py` needs it; the image build itself does not. `make docs` is a no-op;
   use `python3 tools/remix/index.py --write`.
 
 ## Current builds and status
@@ -66,12 +79,44 @@ Remix folder + `tools/remix/selftest.py` entry required for every remix.
 | OCTAJACK15 | OCTAJACK14 + SY DRUM | **flashed, SY DRUM misbehaved**: pitch drifts, tiny knob turn gives white noise. Not recommended |
 | OCTAJACK16 | lean set, Tim v2.14 (`39dc5d8ca285c14674b66a452f58a5a0364efb96`), **no local patch**, no SY DRUM | built on his Mac, sha256 `26f12e36c50dcedfa94c9d2d3e413e8073b5bdf4bbec6110beb81d20ac911e9c`; FILL IN: check log result in `out/jack-mix-16.check.log`, flashed? |
 
+| OCTAJACK17 | jack-mix-17 (16 + MUTE_MODES d3e0801) | flashed 18 Oct, ran stable for weeks |
+| OCTAJACK18 | jack-mix-18, Tim v2.22 on octabam a67a1112 | built 12 Nov (sha256 `93b3c5ef…`) |
+| OCTAJACK19 | jack-mix-19: octabam 6e4aeb76 + Tim v2.22 + MUTE_MODES bb9bead | built 12 Nov (sha256 `b56b293d…`) |
+| OCTAJACK20 | jack-mix-20: 19 + Tim v2.23 | **flashed 27 Nov, the fallback** (sha256 `24d4abc6…`) |
+| OCTAJACK21 | jack-mix-21: 20 + RANDOMIZE (first) | flashed 29 Nov: UNDO knob did not follow pushes, RST was a stuck knob |
+| OCTAJACK22 | jack-mix-22: UNDO widget, RST spring switch, PIT ±24 | flashed: trig LEDs stayed stale after a push until the next turn |
+| OCTAJACK23 | jack-mix-23: pushes run the stock refresh | flashed: locked trigs' green blink stale (lock map not rebuilt) |
+| OCTAJACK24 | jack-mix-24: lock map rebuilt after every edit | built 30 Nov, sent (sha256 `1257b35b…`); see RANDOMIZE "Tested" |
+
 Older: builds 1-7 ran Tim's pre-rename v9.1; builds 8-12 ran v2.9. Build 10 had CHARACTER, EUCLID, MINIVERB
 (they loaded and played on his unit); he dropped them in build 12.
 
+## RANDOMIZE (`modules/rand-seq`, jack-mix-21 and later)
+
+His Digitone randomizer (rand-seq 5.2) on the OT's MIDI tracks, MIDI CONTROL 2 page (FX2 key): top row SCL, UNDO,
+RST (the Digitone spring switch); bottom row RND, PIT (max ±24, his choice), LEN+. Push fires RND / PIT / LEN+,
+UNDO push = undo, SCL push = scale off. CC5..CC10 are gone on MIDI tracks. Everything about it -- design, hooks,
+data layout, undo rules, what was tested and how -- is in `modules/rand-seq/README.md`; the C source is
+`randseq.c` (`generate.py` makes the checked-in `randseq.s`); the emulator scenarios are `modules/rand-seq/tests/`.
+
+Key facts (measured under the port unless said):
+- Hooks: knob handler MIDI branch `0x40055304`, knob push `0x4004ed6a`, p-lock editor `0x40050986`; CONTROL 2
+  descriptor `E 0x400d444e` (names, widgets, formatters). OT knob push = key `0x38+slot`; FUNC held = `0x46c7dd26`.
+- MIDI track record = pattern + `0x48d0` + track·`0x8b0`: trig mask +0, trigless +8, lock-only +0x10, swing +0x18,
+  length +0x28, locks +0x30 + 32·step (NOTE flat 0, LEN flat 2, NOT2-4 flats 3-5), trig words +0x830. Write bank
+  RAM and the CS1 copy `0x1001614e` + same offset. LEN counts 1/6 step (6 = 1/16, MIDI OUT timing).
+- A new trig on a MIDI track ends the previous trig's notes (stock), so LEN+ only shows in gaps.
+- Refresh after an edit, all needed (each missing one broke a flashed build): `0x400339d8()` lock map (green blink of
+  locked trigs), `0x4009da20(t)` and `(8+t)`, `0x4004d948(-1)` redraw, `0x4007e998(0)`, `0x40044920()` trig LEDs.
+- Knob values live in the Part's CC5..CC10 bytes (scaled 0..127), CONTROL 2 enable byte kept 0; note memory and
+  undo history are RAM (348 KB .bss, cleared by its own init: the unit's .bss is not zeroed at boot).
+- Not known yet: whether 3 counts per undo / 12 counts for RST feel right on his knobs (only his hands can say).
+
 ## The module set and the rules
 
-**jack-mix-16 modules:** SYNTH MACHINE, SCALE QUANTIZER, TUNER, USB MIDI, USB AUDIO OUT TRACKS MAIN CUE, and all
+**jack-mix-24 modules:** SYNTH MACHINE, SCALE QUANTIZER, TUNER (Tim v2.23), USB MIDI, USB AUDIO OUT (setting
+`LAYOUT` pinned to TRACKS MAIN CUE), MUTE_MODES, RANDOMIZE, `fallback="NONE"`, and the 14 stock effects; copy
+`remixes/jack-mix-24/remix.py` for the next one. Older note, **jack-mix-16 modules:** SYNTH MACHINE, SCALE QUANTIZER, TUNER, USB MIDI, USB AUDIO OUT TRACKS MAIN CUE, and all
 14 stock effects: FILTER, EQUALIZER, PHASER, COMPRESSOR, DELAY, PLATE REV, SPRING REV, DARK REV, SPATIALIZER,
 FLANGER, CHORUS, LO-FI, DJ EQ, COMB FILTER. `fallback="NONE"`.
 
@@ -175,7 +220,8 @@ go back to v2.9-v2.12, re-apply: `H("2039460d16fc" "2f00")` -> `H("2039460d16fc"
 
 Tim's repo (new tags), octabam main, Lukas Paul's OCTABAM V6 modules (USB GAIN, VELOCITY, PROJECT TEMPLATE; no public
 code as of 10 Oct), a shared registry for ANALOG BD, USB AUDIO IN (he declined for now). Idea only, nothing decided:
-a random-trigger generator on the MIDI track CTRL1 page (two knobs plus a push, modelled on a Digitone feature).
+a random-trigger generator on the MIDI track CTRL1 page (two knobs plus a push, modelled on a Digitone feature) --
+done differently: RANDOMIZE on CONTROL 2 (above).
 Check: the stock effect harvest rule (a kept effect may call routines inside a given-up effect's DSP code) if he
 ever drops Dark Rev while keeping Plate Rev.
 
@@ -189,3 +235,21 @@ ever drops Dark Rev while keeping Plate Rev.
   `rm -rf vendor/dsp56300/build && make setup`.
 - Machine-list key codes for scripts: track keys `0x10..0x17`, LEFT `0x34`, DOWN `0x20`, YES `0x31`, NO `0x32`,
   FUNCTION `0x2d`, MIDI `0x35`, page keys `0x22..0x26`, PLAY `0x28`, STOP `0x27` (octabam `docs/firmware/PANEL.md`).
+
+### Since 29 Nov 2026: the test project, screen and LEDs
+
+- `make check` without a project SKIPs `verify_set`, `verify_reserve_writes`, `verify_usb_align`. There is no project
+  of his on the Mac; `modules/rand-seq/tests/make_project.py` makes an empty one with the firmware itself (blank card,
+  YES x6: date, CREATE NEW SET, name, open, CREATE EMPTY PROJECT, name) into `out/rand-seq-tests/proj` (never commit it:
+  Elektron data). Then `OT_PROJECT=out/rand-seq-tests/proj make check REMIX=...` runs everything; the one SKIP left
+  ("T2 FX2 id is not a module of this remix") does not apply to his set.
+- Two octabam test scripts split `--extra` on spaces and broke on this folder name; fixed with `shlex` on the
+  branch (`tools/verify/verify_set.py`, `verify_reserve_writes.py`).
+- `ot_emu --live-script` lines `<ms> key 0xNN down|up`, `<ms> enc N delta`; `--lcd F` + `tools/emu/lcd_view.py F --png`
+  for the screen; `--serial-out F` + `tools/panel/panel_link.PanelLink` on `F.a` for LEDs (trig keys: rows 0-3, step s
+  -> row (s-1)//4, bit 2*((s-1)%4) red, +1 green; lit in GRID RECORDING; rows re-sent only on change);
+  `--midi-out F` writes `F.frames` (frame = 16 samples) for MIDI OUT timing.
+- MIDI NOTE SETUP (FUNC + SRC on a MIDI track): CHAN changes apply only when the knob is pushed. Pattern length:
+  FUNC + PAGE, LEVEL knob. OT copy/paste combos are in the manual (`~/Documents/Manuali Importanti/Elektron -
+  Octatrack Service Manual.pdf` is really the MKII user manual).
+
