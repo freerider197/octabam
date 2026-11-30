@@ -8,7 +8,7 @@ being CC5..CC10 and becomes six randomizer knobs, for every MIDI track:
 |---|---|---|---|
 | A | SCL | scale for PIT: OFF, MAJ, MIN, DOR, LYD, MIX, HMI, PMA, PMI, BLU (4 counts a step) | scale OFF |
 | B | UNDO | left = undo, right = redo, through the last 8 RND / PIT / LEN+ pushes of the track (3 counts a step, 0.15 s apart, a change of direction starts over); the knob points at where you are out of 8, updated after every push, as on the Digitone; the value reads `n/m` | undo (FUNC + push too) |
-| C | RST | the Digitone's spring switch (its LFO.T-style picture): a firm turn right (12 counts, a pause over 0.5 s starts over, a left turn does nothing) throws it -- RND, PIT, LEN+ to 0, note memory and undo gone, every trig of the track removed; it springs back after ~0.3 s. SCL stays. Not undoable | — |
+| C | RST | the Digitone's spring switch (its LFO.T-style picture): a firm turn right (8 counts, a pause over 0.5 s starts over, a left turn does nothing) throws it -- RND, PIT, LEN+ to 0, note memory and undo gone, every trig of the track removed; it springs back after ~0.3 s. SCL stays. Not undoable | — |
 | D | RND | 0..100 % of the track length, steps of 2 % | clear the track's trigs and place that many at random; a new trig takes the note remembered for its step |
 | E | PIT | 0..24 semitones | every step (trig or not) gets a new note within ±PIT of the NOTE page's NOTE; trigs get it as a NOTE lock |
 | F | LEN+ | 0..100 % of the trigs, steps of 2 % | exactly that share, at random, gets a LEN lock 1/6 step to 4 steps longer than its original; at 0 % a push puts back every length LEN+ set |

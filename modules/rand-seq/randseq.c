@@ -83,7 +83,7 @@ typedef unsigned long u32;
 #define C_SCL      4                        /* encoder counts per scale */
 #define C_UNDO     3                        /* encoder counts per undo / redo (the Digitone's 12 at its finer knob) */
 #define T_UNDO     19800000UL               /* 0.15 s between two undos from the knob */
-#define C_RST      12                       /* one firm turn right throws the RST switch */
+#define C_RST      8                        /* one firm turn right throws the RST switch (12 felt too much, Jack 30 Nov) */
 #define T_RST      66000000UL               /* 0.5 s without turning: a half-hearted RST turn fades */
 #define T_SPRING   35640000UL               /* 0.27 s: the thrown switch springs back, as on the Digitone */
 #define KNOB_TIMER(slot) REG32(0x46c7d248UL + 20UL * (slot))   /* stock's value-display countdown, 100 ms a unit */

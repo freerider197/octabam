@@ -1848,7 +1848,7 @@ rs_turn:
 	tst.b rst_on.l
 	jne .L360
 	move.l 48(%sp),%d0
-	moveq #11,%d1
+	mov3q.l #7,%d1
 	add.l acc_rst,%d0
 	cmp.l %d0,%d1
 	jlt .L316
@@ -1995,7 +1995,7 @@ rs_turn:
 	cmp.l #35639999,%d0
 	jls .L308
 	move.l 48(%sp),%d0
-	moveq #11,%d1
+	mov3q.l #7,%d1
 	add.l acc_rst,%d0
 	cmp.l %d0,%d1
 	jge .L369
