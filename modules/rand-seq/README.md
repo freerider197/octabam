@@ -19,6 +19,11 @@ NOTE itself comes back about one note in ten; a trig's chord (NOT2..NOT4, its
 locks or the Part's) moves in scale steps and stays in key (written as NOT2..4
 locks). Steps with a trigless trig are left alone by RND.
 
+A NOTE or NOT2..4 lock is written only where it differs from the track's own value (the Part's NOTE /
+NOT2..4); where it would not, the step is left unlocked. On the OT a lock makes the trig blink green, so after
+RND alone no trig blinks, and after PIT only the trigs whose note differs from NOTE do (OCTAJACK24 wrote the
+remembered default note back as a lock on a second RND push).
+
 ## Where things live
 
 - The six knob values are the track's CC5..CC10 value bytes in the Part,

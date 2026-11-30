@@ -31,9 +31,11 @@ def W(s): return s
 cases = {
   "stock_lock": lambda: W(g().trig(2).trig(5).key(K["SRC"]).hold_enc(4, 0, 5).key(K["FX2"])),
   "rnd_nomem":  lambda: W(rnd(g(), 50).push(3, 500)),
+  "rnd_rnd":    lambda: W(rnd(g(), 50).push(3, 500).push(3, 500)),             # RND twice, PIT never touched
+  "rnd_x3":     lambda: W(rnd(g(), 50).push(3, 500).push(3, 500).push(3, 500)),
   "pit_rnd":    lambda: W(rnd(pit(g(), 12).push(4, 500), 50).push(3, 500)),
   "rnd_pit":    lambda: W(pit(rnd(g(), 50).push(3, 500), 12).push(4, 500)),
-  "rnd_twice":  lambda: W(rnd(pit(g(), 12).push(4, 500), 50).push(3, 500).push(3, 500)),
+  "pit_rnd2":   lambda: W(rnd(pit(g(), 12).push(4, 500), 50).push(3, 500).push(3, 500)),
   "lenp":       lambda: W(lenp(rnd(g(), 50).push(3, 500), 50).push(5, 500)),
   "undo_push":  lambda: W(pit(rnd(g(), 50).push(3, 500), 12).push(4, 500).push(1, 500)),
   "undo_turn":  lambda: W(undo(pit(rnd(g(), 50).push(3, 500), 12).push(4, 500))),
@@ -51,6 +53,12 @@ fails = 0
 for k, r in res.items():
     got, exp = classify(tails(r, pres[k])), expect(rec(r))
     bad = {s: (got[s], exp[s]) for s in got if got[s] != exp[s]}
+    d, part = rec(r), r["part"]
+    stray = [s + 1 for s in range(16) for f in (0, 3, 4, 5) if d[0x30 + s * 32 + f] != 0xff and d[0x30 + s * 32 + f] == part[f]]
+    rnd_only = "pit" not in k and "stock" not in k and k not in ("undo_push", "undo_turn", "redo_turn", "rst")
+    notes = [s + 1 for s in range(16) if d[0x30 + s * 32] != 0xff]
+    if stray: bad["lock equal to the Part value on steps"] = stray
+    if rnd_only and notes: bad["NOTE locks with RND only on steps"] = notes
     fails += bool(bad) or not r["ok"]
     print(f"{'PASS' if not bad and r['ok'] else 'FAIL'} {k:13s} " + " ".join(f"{s}:{got[s]}" for s in range(1, 17)) + (f"  MISMATCH {bad}" if bad else ""))
 print("failures:", fails)

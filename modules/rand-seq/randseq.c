@@ -299,6 +299,16 @@ static int lat_note(int idx, int r, const int *degs, int nd)
     return r + 12 * q + degs[p];
 }
 
+/* A note or chord lock is written only where it differs from the track's own value (the Part's NOTE / NOT2..4):
+ * on the OT a lock makes the trig blink green, so a lock that changes nothing looked like a locked trig (OCTAJACK24:
+ * a second RND push wrote the remembered default note back as a lock). */
+static void wlock(int t, int s, int f, int v)
+{
+    u8 w = v == pget(t, f) ? 0xff : (u8)v;
+    if (rd(t, LK(s, f)) != w)
+        wr(t, LK(s, f), w);
+}
+
 /* the chord of a trig (NOT2..NOT4: lock, else the Part; 64 = no note) */
 static int step_note(int t, int s) { int v = rd(t, LK(s, F_NOTE)); return v > 127 ? pget(t, F_NOTE) : v; }
 static int chord_offs(int t, int s, int *off)
@@ -332,7 +342,7 @@ static void write_chord(int t, int s, int v, const int *dk, const int *used, int
     for (k = 0; k < nu; k++) {
         o = lat_note(lat_idx(v, r, degs, nd) + dk[k], r, degs, nd) - v;
         if (o && o >= -64 && o <= 63)
-            wr(t, LK(s, F_NOT2 + used[k]), (u8)(64 + o));
+            wlock(t, s, F_NOT2 + used[k], 64 + o);
     }
 }
 
@@ -496,7 +506,7 @@ static void apply_note(int t, int s, int target, int r, u16 mk, int sc, const in
             nn = lat_note(lat_idx(target, r, degs, nd) + dk[k], r, degs, nd);
             if (nn < 0 || nn > 127) return;
         }
-        wr(t, LK(s, F_NOTE), (u8)target);
+        wlock(t, s, F_NOTE, target);
         write_chord(t, s, target, dk, used, nu, r, degs, nd);
         return;
     }
@@ -506,7 +516,7 @@ static void apply_note(int t, int s, int target, int r, u16 mk, int sc, const in
     }
     if (target + lo < 0 || target + hi > 127)
         return;
-    wr(t, LK(s, F_NOTE), (u8)target);
+    wlock(t, s, F_NOTE, target);
 }
 
 static void do_scatter(int t)
@@ -614,7 +624,7 @@ static void do_pitch(int t)
         }
         T[t].nr[s] = (u8)(v + 1);
         if (has) {
-            wr(t, LK(s, F_NOTE), (u8)v);
+            wlock(t, s, F_NOTE, v);
             if (sc && total)
                 write_chord(t, s, v, dk, used, nu, r, degs, nd);
         }
