@@ -57,8 +57,8 @@ Scope: **Octatrack only.** Jack also has a Digitone and a Rytm MK1; those are se
 - `$BASE/octabam` -- old tree, pinned late Sept 2026. Its `out/` holds **all his built `.bin` files** (history).
   Contains `downloads/` (official OS zip) and `out/raw` (unpacked OS sections) that new trees copy from.
 - `$BASE/octabam-2.11` -- the tree in use. Since jack-mix-19 it is octabam `6e4aeb76` (13 Oct 2026, Tim's octatrick
-  pin, has the settings system) + Tim's tag; one branch per build on the fork: `jack/jack-mix-24` (commit ec601c6b; its tip also moved on to 6aa646de, see
-  below), `jack/jack-mix-25` (22c2e70e), **`jack/jack-mix-26` (6aa646de, the latest)**; the tree sits on jack/jack-mix-26.
+  pin, has the settings system) + Tim's tag; one branch per build on the fork: `jack/jack-mix-24` (ec601c6b), `jack/jack-mix-25` (22c2e70e), **`jack/jack-mix-26` (6aa646de, the latest; the fork's default branch since 30 Nov)**; the tree sits on
+  jack/jack-mix-26. After every build: push a branch `jack/jack-mix-N`, make it the default, add its row below.
   jack-mix-21..23 were never committed on their own: their code is only described in their remix READMEs. (Before: octabam main `a67a1112`, 10 Oct, for the Tim v2.11 builds.) Do **not** move this folder: CMake caches absolute paths
   (it broke once; fix was `rm -rf vendor/dsp56300/build && make setup`).
 - M1 MacBook Pro, macOS 13.7 (Homebrew no longer builds bottles for it), zsh. `m68k-elf-binutils` from Homebrew
