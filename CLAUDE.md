@@ -87,7 +87,8 @@ Remix folder + `tools/remix/selftest.py` entry required for every remix.
 | OCTAJACK22 | jack-mix-22: UNDO widget, RST spring switch, PIT ±24 | flashed: trig LEDs stayed stale after a push until the next turn |
 | OCTAJACK23 | jack-mix-23: pushes run the stock refresh | flashed: locked trigs' green blink stale (lock map not rebuilt) |
 | OCTAJACK24 | jack-mix-24: lock map rebuilt after every edit | flashed 30 Nov: a second RND push locked the default note on some trigs (random green blinking) |
-| OCTAJACK25 | jack-mix-25: no NOTE / NOT2-4 lock equal to the Part's value | built 30 Nov, sent (sha256 `043c4ad1…`); branch `jack/jack-mix-24` commit `22c2e70e` |
+| OCTAJACK25 | jack-mix-25: no NOTE / NOT2-4 lock equal to the Part's value | built 30 Nov, sent (sha256 `043c4ad1…`); his first flash of it installed 24 (old .bin left on the card) |
+| OCTAJACK26 | jack-mix-26: RST thrown by 8 counts (12 was too much for him) | built 30 Nov, sent (sha256 `729ee0ea…`); branch `jack/jack-mix-24` commit `6aa646de` |
 
 Older: builds 1-7 ran Tim's pre-rename v9.1; builds 8-12 ran v2.9. Build 10 had CHARACTER, EUCLID, MINIVERB
 (they loaded and played on his unit); he dropped them in build 12.
@@ -114,7 +115,7 @@ Key facts (measured under the port unless said):
 - A NOTE / NOT2-4 lock is written only where it differs from the Part's value (a lock makes the trig blink green;
   a useless lock looked like a random locked trig on OCTAJACK24). Tests must check the data is what he expects
   (RND alone = no locks), not only that the LEDs match the data.
-- Not known yet: whether 3 counts per undo / 12 counts for RST feel right on his knobs (only his hands can say).
+- Knob feel: RST 12 counts was too much (30 Nov) -> 8. UNDO 3 counts per step: no complaint yet.
 
 ## The module set and the rules
 
