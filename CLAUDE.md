@@ -57,7 +57,7 @@ Scope: **Octatrack only.** Jack also has a Digitone and a Rytm MK1; those are se
 - `$BASE/octabam` -- old tree, pinned late Sept 2026. Its `out/` holds **all his built `.bin` files** (history).
   Contains `downloads/` (official OS zip) and `out/raw` (unpacked OS sections) that new trees copy from.
 - `$BASE/octabam-2.11` -- the tree in use. Since jack-mix-19 it is octabam `6e4aeb76` (13 Oct 2026, Tim's octatrick
-  pin, has the settings system) + Tim's tag; branch `jack/jack-mix-24` (on the fork) carries jack-mix-21..24 (commit ec601c6b) and
+  pin, has the settings system) + Tim's tag; branch `jack/jack-mix-24` (on the fork) carries jack-mix-21..24 (commits ec601c6b, 22c2e70e; holds jack-mix-25 too) and
   `modules/rand-seq`. (Before: octabam main `a67a1112`, 10 Oct, for the Tim v2.11 builds.) Do **not** move this folder: CMake caches absolute paths
   (it broke once; fix was `rm -rf vendor/dsp56300/build && make setup`).
 - M1 MacBook Pro, macOS 13.7 (Homebrew no longer builds bottles for it), zsh. `m68k-elf-binutils` from Homebrew
@@ -86,7 +86,8 @@ Remix folder + `tools/remix/selftest.py` entry required for every remix.
 | OCTAJACK21 | jack-mix-21: 20 + RANDOMIZE (first) | flashed 29 Nov: UNDO knob did not follow pushes, RST was a stuck knob |
 | OCTAJACK22 | jack-mix-22: UNDO widget, RST spring switch, PIT ±24 | flashed: trig LEDs stayed stale after a push until the next turn |
 | OCTAJACK23 | jack-mix-23: pushes run the stock refresh | flashed: locked trigs' green blink stale (lock map not rebuilt) |
-| OCTAJACK24 | jack-mix-24: lock map rebuilt after every edit | built 30 Nov, sent (sha256 `1257b35b…`); see RANDOMIZE "Tested" |
+| OCTAJACK24 | jack-mix-24: lock map rebuilt after every edit | flashed 30 Nov: a second RND push locked the default note on some trigs (random green blinking) |
+| OCTAJACK25 | jack-mix-25: no NOTE / NOT2-4 lock equal to the Part's value | built 30 Nov, sent (sha256 `043c4ad1…`); branch `jack/jack-mix-24` commit `22c2e70e` |
 
 Older: builds 1-7 ran Tim's pre-rename v9.1; builds 8-12 ran v2.9. Build 10 had CHARACTER, EUCLID, MINIVERB
 (they loaded and played on his unit); he dropped them in build 12.
@@ -110,6 +111,9 @@ Key facts (measured under the port unless said):
   locked trigs), `0x4009da20(t)` and `(8+t)`, `0x4004d948(-1)` redraw, `0x4007e998(0)`, `0x40044920()` trig LEDs.
 - Knob values live in the Part's CC5..CC10 bytes (scaled 0..127), CONTROL 2 enable byte kept 0; note memory and
   undo history are RAM (348 KB .bss, cleared by its own init: the unit's .bss is not zeroed at boot).
+- A NOTE / NOT2-4 lock is written only where it differs from the Part's value (a lock makes the trig blink green;
+  a useless lock looked like a random locked trig on OCTAJACK24). Tests must check the data is what he expects
+  (RND alone = no locks), not only that the LEDs match the data.
 - Not known yet: whether 3 counts per undo / 12 counts for RST feel right on his knobs (only his hands can say).
 
 ## The module set and the rules
