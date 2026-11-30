@@ -43,7 +43,7 @@ SKIPs without a project (OT_PROJECT / --project), without the port
 (`make emu-cf`) or without the emulator .venv. What it cannot see: the
 panel (edits arrive by --call), cross-core timing, the cycle wall.
 """
-import argparse, math, os, pathlib, re, shutil, subprocess, sys
+import argparse, math, os, pathlib, re, shlex, shutil, subprocess, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1])); import toolpath  # noqa: E402,F401  (every tools/ dir on sys.path)
 from remix import registry, stock  # noqa: E402
@@ -294,7 +294,7 @@ def main():
                   f";{BLOB + (bank - 1) * BANK_STRIDE + PART_KNOBS:#x},{4 * PART_STRIDE}={dumps['parts']}" if midi_out else ""),
                "--dsp-peek", "0:Y:36082,1;1:Y:36082,1;1:X:6229,1;1:X:6275,1;0:Y:36081,1;0:Y:9f4,1"] \
             + (["--poke-trig", str(a.poke_trig)] if a.poke_trig else []) \
-            + (["--midi-out", str(midi_out)] if midi_out else []) + a.extra.split()
+            + (["--midi-out", str(midi_out)] if midi_out else []) + shlex.split(a.extra)   # shlex: a path with spaces stays one argument
         if a.stage_only:
             log.write_text(" ".join(cmd) + "\n")
             print(f"verify_set: staged {image.name} and {card.name} for bank {bank} part {part_no}, nothing run -- {OUT}")

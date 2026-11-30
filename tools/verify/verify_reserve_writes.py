@@ -27,6 +27,7 @@ import argparse
 import json
 import os
 import pathlib
+import shlex
 import subprocess
 import sys
 
@@ -75,7 +76,7 @@ def main():
     rec.unlink(missing_ok=True)
     image = out / f"{pathlib.PurePath(a.remix).name}.bin"
     image.write_bytes((ROOT / "out/mainos_bus.bin").read_bytes())
-    extra = (f"--foreign-writes 0x{ceiling:x},0x{OLD_TOP - ceiling:x},{rec} "
+    extra = (f"--foreign-writes " + shlex.quote(f"0x{ceiling:x},0x{OLD_TOP - ceiling:x},{rec}") + " "
              f"--stock-code " + ";".join(f"0x{lo:x}-0x{hi:x}" for lo, hi in STOCK))
     r = subprocess.run([sys.executable, str(ROOT / "tools/verify/verify_set.py"), a.remix,
                         "--frames", str(a.frames), "--project", a.project,
