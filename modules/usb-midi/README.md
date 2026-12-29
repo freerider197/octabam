@@ -5,8 +5,12 @@ mirroring the DIN ports. markandrus's work ([octemu](https://github.com/markandr
 `custom/usb-midi.py` + `custom/coldfire/usb-midi.s` at `6a9ff68`, MIT),
 carried onto octabam's DRAM platform.
 
-`usbmidi.s` is octabam v0.8's `modules/usb/usbmidi.s` (`202539a9`), byte for
-byte. It replaces the 13 Oct 2026 `usbmidi.s` + `usbmidi_rx.s` pair and brings
+`usbmidi.s` is octabam v0.8's `modules/usb/usbmidi.s` (`202539a9`) with one
+addition of this fork, for a port nobody reads: when the computer has not read
+for 1 s, the queue is dropped instead of kept, and when it reads again it gets
+All Notes Off on the 16 channels, then live MIDI (`usbmidi_tx_stale`,
+`verify_usbmidi_tx_ring`). octabam's own sends up to 4 KB of old MIDI in one
+burst and can leave a note hanging (port, 25 s unread: 1478 old events). It replaces the 13 Oct 2026 `usbmidi.s` + `usbmidi_rx.s` pair and brings
 octabam's fixes to this fork's base (`6e4aeb76`):
 
 | fault | octabam | gate |

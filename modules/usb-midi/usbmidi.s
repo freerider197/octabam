@@ -117,6 +117,15 @@ usbmidi_clrfeat_shim:
 | append is writing. A kick moves whole ring messages into acc before it swaps.
 | A message longer than 255 bytes, or one the ring has no room for, increments
 | usbmidi_tx_drops: loss is counted, never silent.
+|
+| Unread port (this fork, not octabam's): a transfer the host has not read for
+| TX_STALE means nobody reads the port (no MIDI program is open). What is
+| queued then is old when somebody does, so it is dropped, and so is every
+| message until the transfer completes (usbmidi_tx_stale; usbmidi_tx_drops
+| counts the messages that arrive, not the queued ones thrown away). The
+| completion then sends All Notes Off on the 16 channels first, for notes
+| whose note-off was dropped, and live traffic follows (usbmidi_tx_resume).
+.set TX_STALE, 11289600                 | DTCN0 counts: 1 s (CLK_GAP is 1/6 s)
 .set TX_CAP,   256
 .set RING_CAP, 4096                     | power of two
 
@@ -138,7 +147,21 @@ usbmidi_tx_queue:
     jne     8f                      | DISK MODE: USB MIDI is paused (medium_shim)
     movew   %sr,%d2
     movew   #0x2700,%sr
-    cmpil   #255,%d0
+    tstb    usbmidi_tx_stale
+    jne     6f                      | the host is not reading -> drop, count
+    tstb    usbmidi_tx_busy
+    beqs    1f
+    movel   DTCN0,%d1
+    subl    usbmidi_tx_t,%d1        | how long the transfer has waited for the host
+    cmpil   #TX_STALE,%d1
+    bcss    1f
+    clrw    usbmidi_tx_acc_len      | too long: what is queued is stale
+    clrw    usbmidi_tx_rhead
+    clrw    usbmidi_tx_rtail
+    moveq   #1,%d1
+    moveb   %d1,usbmidi_tx_stale
+    jra     6f
+1:  cmpil   #255,%d0
     jgt     6f                      | longer than a ring record -> drop, count
     mvzw    usbmidi_tx_rhead,%d1
     mvzw    usbmidi_tx_rtail,%d3
@@ -230,7 +253,30 @@ usbmidi_tx_reset:
     clrw    usbmidi_tx_acc_len
     clrw    usbmidi_tx_rhead
     clrw    usbmidi_tx_rtail
+    clrb    usbmidi_tx_stale
     movew   %d0,%sr
+    rts
+
+| usbmidi_tx_resume: the host reads again after TX_STALE. Queue All Notes Off
+| (CC 123, value 0) on every channel, before anything new, and take messages
+| again. acc and the ring are empty: usbmidi_tx_queue has refused everything
+| since it emptied them. Called from the ISR; trashes %d0-%d2/%a0.
+usbmidi_tx_resume:
+    movew   %sr,%d2
+    movew   #0x2700,%sr
+    lea     usbmidi_tx_acc,%a0
+    movel   #0xb0,%d0
+1:  moveb   %d0,%a0@+
+    moveq   #123,%d1
+    moveb   %d1,%a0@+
+    clrb    %a0@+
+    addql   #1,%d0
+    cmpil   #0xc0,%d0
+    bnes    1b
+    moveq   #48,%d1
+    movew   %d1,usbmidi_tx_acc_len
+    clrb    usbmidi_tx_stale
+    movew   %d2,%sr
     rts
 
 | usbmidi_tx_kick: if EP2 IN is free and something is queued, top acc up from
@@ -249,6 +295,8 @@ usbmidi_tx_kick:
     beqs    9f                      | nothing queued
     moveq   #1,%d2
     moveb   %d2,usbmidi_tx_busy     | claim the transfer (reg -> abs)
+    moveal  DTCN0,%a0
+    movel   %a0,usbmidi_tx_t        | when it was handed to the controller (TX_STALE)
     movew   %d0,usbmidi_tx_snd_len  | remember length for the encode
     lea     usbmidi_tx_acc,%a0
     lea     usbmidi_tx_snd,%a1
@@ -309,12 +357,14 @@ usbmidi_prio_shim:
 usbmidi_up:      .byte 0
 usbmidi_tx_busy: .byte 0
 usbmidi_tmpbyte: .byte 0
+usbmidi_tx_stale: .byte 0           | 1 = the host has not read for TX_STALE
     .balign 2
 usbmidi_tx_acc_len: .word 0
 usbmidi_tx_snd_len: .word 0
 usbmidi_tx_rhead:   .word 0
 usbmidi_tx_rtail:   .word 0
 usbmidi_tx_drops:   .long 0
+usbmidi_tx_t:       .long 0         | DTCN0 when the transfer in flight was sent
 usbmidi_tx_disk:    .long 0         | messages not queued while DISK MODE paused USB MIDI
 usbmidi_tx_acc:  .space TX_CAP
 usbmidi_tx_snd:  .space TX_CAP
@@ -497,7 +547,10 @@ usbmidi_rx_isr_shim:
     btst    #18,%d4                 | EP2 IN done: the transfer slot is free, send what waits
     beqs    9f
     clrb    usbmidi_tx_busy
-    bsr     usbmidi_tx_kick
+    tstb    usbmidi_tx_stale
+    beqs    8f
+    bsr     usbmidi_tx_resume       | after a gap: All Notes Off first
+8:  bsr     usbmidi_tx_kick
 9:  moveml  %sp@,%d1-%d5/%a0-%a3
     lea     %sp@(36),%sp
     movel   0xfc0b01ac,%d0          | displaced
