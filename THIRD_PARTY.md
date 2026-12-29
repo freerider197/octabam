@@ -20,7 +20,7 @@ time (`.incbin`, `make os`).
 | Airwindows Pockey2 | MIT | Chris Johnson | `modules/character-txtr` TXTR (`pockey2_ref.py`; in `modules/character` on 5 Oct 2026, moved out the same day) |
 | JClones TapeHead, DaTube, OInflator, AC1 (JSFX) | MIT | JClones | `modules/character` SAT (TAPE / TUBE / INFL), COMP / GLUE |
 | audiojs/filter `moogLadder`, `oberheim` (Zavalishin's zero-delay forms) | MIT | audiojs contributors | `modules/spectrum` LADR, LP / BP |
-| markandrus/octemu `custom/coldfire/usb-midi.s`, `custom/usb-midi.py` (descriptors) | MIT | markandrus | `modules/usb-midi` (his text is the starting point; octabam v0.8's `usbmidi.s` with one addition, README) |
+| markandrus/octemu `custom/coldfire/usb-midi.s`, `custom/usb-midi.py` (descriptors) | MIT | markandrus | `modules/usb-midi` (his text is the starting point; octabam v0.8's `usbmidi.s`, README) |
 | markandrus/octemu `custom/coldfire/usb-audio.s`, `custom/usb-audio.py` (descriptors) | MIT | markandrus | `modules/usb-audio-out` (his shims, producer, packet builder and servo; the loader replaces his card payload machinery); `modules/usb-audio-out-tracks`, `modules/usb-audio-out-master`, `modules/usb-audio-out-main` and `modules/usb-audio-out-main-cue` assemble the same source with fewer channels or other layouts (their READMEs cite `usbaudio.s`, markandrus/octemu, MIT) |
 | markandrus/octemu `src/board/ot-board.c` USB packet bench (line protocol) | MIT | markandrus | `tools/emu/ot_emu/usb.h` speaks the same protocol so his `tests/usb-host.py` drives the port; the model is written here |
 | Airwindows Capacitor2 | MIT | Chris Johnson | `modules/spectrum` ISO (`capacitor2_ref.py`) |
