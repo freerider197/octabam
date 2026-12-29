@@ -20,7 +20,7 @@ time (`.incbin`, `make os`).
 | Airwindows Pockey2 | MIT | Chris Johnson | `modules/character-txtr` TXTR (`pockey2_ref.py`; in `modules/character` on 5 Oct 2026, moved out the same day) |
 | JClones TapeHead, DaTube, OInflator, AC1 (JSFX) | MIT | JClones | `modules/character` SAT (TAPE / TUBE / INFL), COMP / GLUE |
 | audiojs/filter `moogLadder`, `oberheim` (Zavalishin's zero-delay forms) | MIT | audiojs contributors | `modules/spectrum` LADR, LP / BP |
-| markandrus/octemu `custom/coldfire/usb-midi.s`, `custom/usb-midi.py` (descriptors) | MIT | markandrus | `modules/usb-midi` (his text; one ISA-B substitution, README) |
+| markandrus/octemu `custom/coldfire/usb-midi.s`, `custom/usb-midi.py` (descriptors) | MIT | markandrus | `modules/usb-midi` (his text is the starting point; octabam v0.8's `usbmidi.s`, README) |
 | markandrus/octemu `custom/coldfire/usb-audio.s`, `custom/usb-audio.py` (descriptors) | MIT | markandrus | `modules/usb-audio-out` (his shims, producer, packet builder and servo; the loader replaces his card payload machinery); `modules/usb-audio-out-tracks`, `modules/usb-audio-out-master`, `modules/usb-audio-out-main` and `modules/usb-audio-out-main-cue` assemble the same source with fewer channels or other layouts (their READMEs cite `usbaudio.s`, markandrus/octemu, MIT) |
 | markandrus/octemu `src/board/ot-board.c` USB packet bench (line protocol) | MIT | markandrus | `tools/emu/ot_emu/usb.h` speaks the same protocol so his `tests/usb-host.py` drives the port; the model is written here |
 | Airwindows Capacitor2 | MIT | Chris Johnson | `modules/spectrum` ISO (`capacitor2_ref.py`) |
@@ -54,7 +54,7 @@ the laws (`modules/modulation/README.md` "Sources"):
 | `modules/synth`, `modules/quantizer`, `modules/direct-jump`, `modules/tuner` (SYNTH MACHINE, SCALE QUANTIZER, DIRECT JUMP, TUNER) | https://github.com/timhastie/octatrick-modules (one submodule, four wrappers; pinned to `v2.9` = `525f4b1`) | MIT, Tim Hastie 2026 |
 | `modules/direct-jump-kyoti`, `modules/reload-from-project`, `modules/repitch-repeat98-kyoti`, `modules/sidechain-compressor` (DIRECT_JUMP_KYOTI, RELOAD_FROM_PROJECT, REPITCH_REPEAT98_KYOTI, SIDECHAIN_COMPRESSOR) | https://github.com/Zac-Kyoti/octatrack-kyoti-fw (one repository, nine submodule mounts; DIRECT_JUMP_KYOTI and RELOAD_FROM_PROJECT pinned to `329b801`; SIDECHAIN_COMPRESSOR and REPITCH_REPEAT98_KYOTI to `bf5bfc0` on the fork `sambanks/octatrack-kyoti-fw`, pending Zac-Kyoti/octatrack-kyoti-fw#1) | MIT, Zac-Kyoti and the OT Kyoti FW contributors 2026 |
 | `modules/batch-bugfixes`, `modules/quantize-live-rec-toggle`, `modules/erase-empty-trigless-locks` (BATCH_BUGFIXES, QUANTIZE_LIVE_REC_TOGGLE, ERASE_EMPTY_TRIGLESS_LOCKS) | https://github.com/Zac-Kyoti/octatrack-kyoti-fw (three mounts, pinned to `77f132f`) | MIT, Zac-Kyoti and the OT Kyoti FW contributors 2026 |
-| `modules/mute-modes` (MUTE_MODES) | https://github.com/Zac-Kyoti/octatrack-kyoti-fw (one mount; fork `sambanks/octatrack-kyoti-fw` at `bf5bfc0`, pending Zac-Kyoti/octatrack-kyoti-fw#1) | MIT, Zac-Kyoti and the OT Kyoti FW contributors 2026 |
+| `modules/mute-modes` (MUTE_MODES) | https://github.com/Zac-Kyoti/octatrack-kyoti-fw (one mount, pinned to `fb02cf5`) | MIT, Zac-Kyoti and the OT Kyoti FW contributors 2026 |
 | `modules/rec-trig-mute` (REC_TRIG_MUTE) | https://github.com/Zac-Kyoti/octatrack-kyoti-fw (one mount, pinned to `0bc14c7`) | MIT, Zac-Kyoti and the OT Kyoti FW contributors 2026 |
 
 `modules/kits-reload`, `modules/scenes-kits`, `modules/cc-map`,
