@@ -402,7 +402,7 @@ audio_ep0page_shim:
 
 | ---- usb_isr shim (installed at 0x4001e606, USB MIDI's site) ---------------
 | Retires EP3 IN completions, then chains to USB MIDI's receive shim
-| (usbmidi_rx.s), which takes the EP2 OUT completion and hands on to
+| (usbmidi.s), which takes the EP2 OUT completion and hands on to
 | usbmidi.s's, which handles EP2 IN and runs the original displaced instruction.
     .global audio_isr_shim
 audio_isr_shim:

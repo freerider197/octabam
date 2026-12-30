@@ -5,6 +5,21 @@ mirroring the DIN ports. markandrus's work ([octemu](https://github.com/markandr
 `custom/usb-midi.py` + `custom/coldfire/usb-midi.s` at `6a9ff68`, MIT),
 carried onto octabam's DRAM platform.
 
+`usbmidi.s` is octabam v0.8's `modules/usb/usbmidi.s` (`202539a9`), byte for
+byte. It replaces the 13 Oct 2026 `usbmidi.s` + `usbmidi_rx.s` pair and brings
+octabam's fixes to this fork's base (`6e4aeb76`):
+
+| fault | octabam | gate |
+|---|---|---|
+| a USB MIDI packet encoded in USB DISK MODE overwrote 4 bytes of a file being read off the card (CLOCK SEND on) | #1256 | `verify_usb_midi_disk` |
+| MIDI out past 256 bytes in one burst was cut | #1016 | `verify_usbmidi_tx_ring` |
+| MIDI in: a transfer completing between two status reads was lost and an old one replayed | #1017 | `verify_usbmidi_isr` |
+| a late USB clock tick made the tempo jump | #1565 | `verify_usbmidi_clock` |
+| DIN and USB clock together read as twice the tempo (DIN wins now) | #944 | `verify_usbmidi_clock` |
+| a USB message replaced DIN's running status | #1248 | `verify_usb_midi_din_mix` |
+
+USB MIDI is silent in USB DISK MODE and comes back on leaving it.
+
 ## Measured
 
 Under the ColdFire port (25 Sep 2026), `make check REMIX=usb`, `verify_usb`:
@@ -49,8 +64,7 @@ Causes (read from the stock disassembly; the measurements above agree):
   bulk max packet at high speed.
 - The dTD token's status bits were not read.
 
-`usbmidi_rx.s` (octabam's; `usbmidi.s` is unchanged and still matches his
-build) takes over the SET_CONFIGURATION and usb_isr detours and hands on to
+The receive path (octabam's) takes over the SET_CONFIGURATION and usb_isr detours and hands on to
 his shims:
 
 - Before the bytes of each event are enqueued, `count + event bytes` must be
@@ -136,7 +150,7 @@ EP2_INIT at SET_CONFIGURATION rewrites the queue head of an endpoint that
 may still be primed (the ChipIdea hazard `usbaudio.s` already guards EP3
 against).
 
-`usbmidi_rx.s` now takes EP2 down on a bus reset (`0x4001e91c`, the
+`usbmidi.s` takes EP2 down on a bus reset (`0x4001e91c`, the
 USBSTS.URI handler) and on session end (`0x4001e952`, OTGSC.BSVIS, before
 the stock code clears USBCMD.RS), and again at SET_CONFIGURATION before
 EP2_INIT: `usbmidi_up` and `usbmidi_tx_busy` cleared, the queued bytes
@@ -219,7 +233,7 @@ primitives, reached by nothing, and no receive decoder. The module:
 - dispatches EP2 completions from the USB ISR: IN completion frees the
   transmit slot and drains the queue, OUT completion runs the receive
   decoder, which feeds `midi_rx_enqueue` (`0x40092bbc`), the byte path DIN
-  MIDI uses, then re-primes (`usbmidi_rx.s`, see "Receive path");
+  MIDI uses, then re-primes (`usbmidi.s`, see "Receive path");
 - mirrors both senders into the encoder: `midi_send` (channel messages)
   and the priority byte sender (clock, transport). Messages are queued in
   a 256-byte accumulator behind one transfer; a message that would
